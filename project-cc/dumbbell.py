@@ -19,6 +19,7 @@ addresses unchanged: the commands in the handout depend on them.
 
 import argparse
 import os
+import re
 
 from mininet.cli import CLI
 from mininet.link import TCLink
@@ -28,6 +29,19 @@ from mininet.node import OVSBridge
 from mininet.topo import Topo
 
 MTU = 1500  # bytes
+ACCESS_QUEUE_PKTS = 10000  # large enough that sender links never drop
+
+# Seconds per unit for the delay strings accepted by --delay and --delay1
+DELAY_UNITS = {"us": 1e-6, "ms": 1e-3, "s": 1.0}
+
+
+def delay_to_seconds(delay):
+    """Convert a tc-style delay string such as '10ms' to seconds."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)(us|ms|s)", delay.strip())
+    if match is None:
+        raise ValueError(f"invalid delay {delay!r}: expected e.g. '10ms'")
+    value, unit = match.groups()
+    return float(value) * DELAY_UNITS[unit]
 
 
 class Dumbbell(Topo):
@@ -40,30 +54,29 @@ class Dumbbell(Topo):
         loss:   random loss on the bottleneck in percent (E5)"""
         s1, s2 = self.addSwitch("s1"), self.addSwitch("s2")
 
-        # TODO 1: Add the bottleneck link between s1 and s2.
-        #   - It must be the first link you add, so it gets s1-eth1/s2-eth1.
-        #   - Rate limit both directions to bw, with a queue of q packets.
-        #   - Do NOT put the propagation delay here (see the handout).
-        #   - Apply loss only in the data direction (s1 -> s2).
-        #   Hint: addLink() accepts params1=dict(...) and params2=dict(...)
-        #   for the s1 side and the s2 side. TCLink understands bw (Mbps),
-        #   delay, loss (percent), and max_queue_size (packets).
-        #   Docs: params1/params2 in Link.__init__:
-        #     http://mininet.org/api/classmininet_1_1link_1_1Link.html
-        #   bw, delay, loss, max_queue_size in TCIntf.config:
-        #     http://mininet.org/api/classmininet_1_1link_1_1TCIntf.html
+        # Bottleneck link. Added first so it gets s1-eth1/s2-eth1. It carries
+        # no delay: netem counts packets in its delay line against the queue
+        # limit, so delay here would silently shrink B. params1 configures
+        # the s1 egress (data direction), so only that side gets random loss.
+        self.addLink(
+            s1,
+            s2,
+            params1=dict(bw=bw, max_queue_size=q, loss=loss),
+            params2=dict(bw=bw, max_queue_size=q),
+        )
 
         for i in range(n):
             snd = self.addHost(f"snd{i}", ip=f"10.0.0.{1 + i}/24")
             rcv = self.addHost(f"rcv{i}", ip=f"10.0.0.{101 + i}/24")
 
-            # TODO 2: Connect snd to s1 and rcv to s2.
-            #   - Put the propagation delay on the sender's link. TCLink
-            #     applies it in each direction, so RTT_min = 2 * delay.
-            #   - snd1 uses delay1 instead when delay1 is given.
-            #   - Give the sender's link a large max_queue_size (e.g. 10000)
-            #     so it never drops packets.
-            #   - The receiver's link needs no parameters.
+            # Propagation delay lives on the sender's access link. TCLink
+            # applies it in each direction, so RTT_min = 2 * delay. The large
+            # queue ensures that drops only ever happen at the bottleneck.
+            snd_delay = delay1 if i == 1 and delay1 is not None else delay
+            self.addLink(
+                snd, s1, delay=snd_delay, max_queue_size=ACCESS_QUEUE_PKTS
+            )
+            self.addLink(rcv, s2)
 
 
 def main():
@@ -98,11 +111,11 @@ def main():
     )
     a = p.parse_args()
 
-    # TODO 3: Compute RTT_min (seconds), the BDP in packets, and the buffer
-    # q = buf x BDP in packets (at least 1). Use snd0's delay (--delay).
-    rtt = None
-    bdp_pkts = None
-    q = None
+    # Size the buffer from snd0's path: BDP = C x RTT_min, converted from bits
+    # to packets because max_queue_size counts packets, not bytes.
+    rtt = 2 * delay_to_seconds(a.delay)
+    bdp_pkts = a.bw * 1e6 * rtt / (MTU * 8)
+    q = max(1, round(a.buf * bdp_pkts))
     print(
         f"*** RTT_min = {rtt * 1000:.0f} ms, BDP = {bdp_pkts:.0f} pkts, "
         f"B = {a.buf} x BDP = {q} pkts"
