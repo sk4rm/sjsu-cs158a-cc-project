@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Dumbbell topology for the TCP congestion control project.
+"""
+Dumbbell topology for the TCP congestion control project.
 
     snd0 --[delay d ]--+                                         +-- rcv0
                        |-- s1 ==[bottleneck: C, buffer B]== s2 --|
