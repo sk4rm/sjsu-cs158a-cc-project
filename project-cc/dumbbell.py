@@ -73,9 +73,7 @@ class Dumbbell(Topo):
             # applies it in each direction, so RTT_min = 2 * delay. The large
             # queue ensures that drops only ever happen at the bottleneck.
             snd_delay = delay1 if i == 1 and delay1 is not None else delay
-            self.addLink(
-                snd, s1, delay=snd_delay, max_queue_size=ACCESS_QUEUE_PKTS
-            )
+            self.addLink(snd, s1, delay=snd_delay, max_queue_size=ACCESS_QUEUE_PKTS)
             self.addLink(rcv, s2)
 
 

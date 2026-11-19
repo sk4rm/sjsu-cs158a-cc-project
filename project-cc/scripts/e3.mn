@@ -1,0 +1,61 @@
+sh mkdir -p project-cc/data/e3
+sh rm -f project-cc/data/e3/e3_d40_reno_t1_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t1_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t1_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t1_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t1_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_reno_t2_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t2_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t2_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t2_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t2_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_reno_t3_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t3_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t3_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t3_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t3_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_reno_t4_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t4_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t4_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t4_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t4_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_reno_t5_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t5_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_reno_t5_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t5_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_reno_t5_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_cubic_t1_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t1_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t1_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t1_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t1_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_cubic_t2_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t2_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t2_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t2_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t2_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_cubic_t3_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t3_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t3_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t3_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t3_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_cubic_t4_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t4_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t4_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t4_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t4_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e3/e3_d40_cubic_t5_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t5_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e3/e3_d40_cubic_t5_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t5_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e3/e3_d40_cubic_t5_snd0.json
+snd0 sleep 12
