@@ -1,3 +1,26 @@
+# cc-project
+
+**Group 8:** Zi Hong Teoh, Ellen Moon, Paul Lewis Marcos
+
+## Table of contents
+
+- [Environment](#environment)
+- [Validation](#validation)
+- [E1. Single flow, cwnd(t)](#e1)
+- [E2. Vary B / BDP](#e2)
+- [E3. Two flows, same algorithm, different RTTs](#e3)
+- [E4. BBR vs CUBIC](#e4)
+- [E5. Random (non-congestion) loss](#e5)
+- [E6. Your own experiment](#e6)
+
+## Environment
+
+## Validation
+
+## E1
+
+## E2
+
 ## E3
 
 Two flows running the same algorithm share the bottleneck, but `snd1`'s
@@ -122,3 +145,161 @@ Across all trials, Reno's throughput ratio varies much more between trials
 than CUBIC's (± 0.59 vs. ± 0.22), and its Jain's index band is wider. A
 single Reno trial could show a ratio anywhere from about 2.2 to 3.4, which
 is why the handout requires multiple runs and averaging the results.
+
+## E4
+
+One BBR flow (`snd0`) competes with one CUBIC flow (`snd1`) on paths with the
+same RTT, at each buffer size from E2. The question is how buffer depth
+decides which algorithm wins.
+
+### How to run
+
+Each buffer size needs its own Mininet run, because `--buf` is a
+`dumbbell.py` option. In the project root, for each `<buf>` in `0.1`, `1`,
+`4`:
+
+```bash
+sudo python3 project-cc/dumbbell.py --bw 50 --delay 10ms --buf <buf>
+```
+
+Then, in Mininet:
+
+```bash
+mininet> source project-cc/scripts/e4_b<buf>.mn
+```
+
+Each script:
+
+- loads the `tcp_bbr` kernel module (it isn't loaded by default)
+- runs 5 trials and writes the raw data to `project-cc/data/e4/`
+- records every core's CPU utilisation to `e4_b<buf>_cpu.csv` with
+  `project-cc/scripts/cpumon.py`, so you don't need to watch `top`
+
+Each script takes about 6 minutes. `exit` Mininet before starting the next
+buffer size.
+
+If a run is interrupted, clean up with:
+
+```bash
+sudo mn -c
+```
+
+```bash
+sudo pkill iperf3; sudo pkill -f cpumon.py
+```
+
+Then regenerate the table and plots (`project-cc/plots/e4_share.png`,
+`project-cc/plots/e4_jain.png`):
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib
+python3 project-cc/scripts/analyze_e4.py
+```
+
+The script skips buffer sizes that haven't been run yet. It stops with an
+error if iperf3 didn't actually use BBR or CUBIC, and it prints a warning for
+any trial where one core reached 90% CPU.
+
+### Setup
+
+- Bottleneck C = 50 Mbps. Both flows have d = 10 ms, so RTT_min = 20 ms and
+  BDP = 83 packets. B = 0.1, 1 and 4 BDP = 8, 83 and 332 packets.
+- `snd0` runs `-C bbr` and `snd1` runs `-C cubic`. Both start within a few
+  milliseconds of each other and run for 60 s, with 5 trials per buffer size.
+- Steady-state values skip the first 5 s, as in E3. Every number is the
+  mean ± standard deviation over the 5 trials.
+- CPU: `cpumon.py` samples `/proc/stat` every 0.5 s during every trial. The
+  table reports the busiest single core during each trial. No core went
+  above 33% in any trial (12 cores), so the emulator was not CPU-bound.
+- The kernel's `tcp_bbr` is BBRv1, the version in mainline Linux. It uses
+  loss only to briefly hold back during recovery, not to cut its rate.
+
+### Results
+
+| Metric | B = 0.1 BDP | B = 1 BDP | B = 4 BDP |
+|---|---|---|---|
+| x_0, BBR (Mbps) | 44.9 ± 0.1 | 41.8 ± 0.1 | 19.3 ± 1.5 |
+| x_1, CUBIC (Mbps) | 1.5 ± 0.0 | 5.3 ± 0.1 | 28.9 ± 1.5 |
+| BBR share x_0 / (x_0 + x_1) (%) | 96.7 ± 0.1 | 88.8 ± 0.2 | 40.0 ± 3.0 |
+| CUBIC share x_1 / (x_0 + x_1) (%) | 3.3 ± 0.1 | 11.2 ± 0.2 | 60.0 ± 3.0 |
+| Jain's index (whole run) | 0.534 ± 0.001 | 0.624 ± 0.002 | 0.959 ± 0.021 |
+| Link utilisation (x_0 + x_1) / C (%) | 92.7 ± 0.1 | 94.1 ± 0.1 | 96.4 ± 0.2 |
+| RTT_0, BBR (ms) | 21.0 ± 0.0 | 35.3 ± 0.1 | 74.2 ± 1.0 |
+| RTT_1, CUBIC (ms) | 26.8 ± 0.2 | 35.9 ± 0.1 | 74.0 ± 1.0 |
+| cwnd_0, BBR (packets) | 155.0 ± 0.5 | 161.1 ± 0.3 | 177.5 ± 11.0 |
+| cwnd_1, CUBIC (packets) | 3.7 ± 0.1 | 16.2 ± 0.3 | 187.1 ± 10.5 |
+| Retransmits after 5 s, BBR | 7435.4 ± 76.6 | 1155.0 ± 47.5 | 164.6 ± 28.5 |
+| Retransmits after 5 s, CUBIC | 593.2 ± 18.6 | 257.2 ± 14.6 | 154.6 ± 20.8 |
+| Busiest CPU core during trial (%) | 21.9 ± 0.6 | 22.9 ± 0.9 | 25.0 ± 4.3 |
+
+![E4 throughput share per flow and Jain's index for each buffer size](project-cc/plots/e4_share.png)
+
+![E4 Jain's fairness index over a sliding 5 s window for each buffer size](project-cc/plots/e4_jain.png)
+
+### Analysis
+
+With smaller buffers, BBR dominates since it doesn't look at loss
+(97% and 89% of the throughput at 0.1 and 1 BDP), whereas CUBIC cuts its cwnd
+every time a packet is dropped. However, CUBIC wins when the buffer is sufficient large
+such as at 4 BDP. (60% share). Jain's index reflects this and rises with buffer size,
+from 0.53 (nearly 1/n: one flow has almost everything) to 0.96.
+
+At 0.1 BDP buffer size, which is about 8 packets worth, BBR estimates bw ≈ 47 Mbps,
+and its min RTT stays at 20 ms because the queue is small, hence the queue delay
+is small. But because the queue is so small, BBR ends up needing to retransmit about 3.5% of its packets
+(7435 retransmits). CUBIC loses even more of its packets (about 8%) in addition to cutting its cwnd every time as mentioned,
+and ends up with a window of about 4 packets. At that size CUBIC behaves
+like Reno, so the Mathis model applies: (1448 B / 26.8 ms) × √(3 / (2 × 0.083)) ≈ 1.8 Mbps,
+close to the measured 1.5 Mbps. Utilisation is lowest here (92.7%) because BBR's
+retransmissions use link capacity without counting as throughput: 3.5% of 44.9 Mbps is about
+1.6 Mbps, which brings the total back to about 48 Mbps.
+
+At 1 BDP or about 83 packets worth of buffer size, BBR's estimates stay at bw ≈ 44 Mbps and min RTT =
+20 ms. CUBIC's window is still so small that the queue drains whenever BBR enters
+ProbeRTT, so BBR keeps measuring the true 20 ms. BBR keeps about 130 packets
+in flight, about 50 more than the 83-packet BDP, so its own packets fill more
+than half of the buffer all the time. Each ProbeBW probe then overflows the rest, and
+CUBIC loses about 1% of its packets and keeps cutting its window
+(16 packets). CUBIC gets 11%. Both flows see the same RTT (≈ 35 ms, a 15 ms
+standing queue), most of it caused by BBR.
+
+Now with 4 BDP or 332 packets worth, the buffer is bigger than anything BBR keeps in
+flight, and CUBIC can grow its window into the queue (187 packets) without
+losing packets early unlike earlier runs. CUBIC's standing queue raises both flows' RTT to
+74 ms, while BBR's in-flight cap is still set by its min RTT estimate.
+BBR's throughput is limited by in-flight data ÷ RTT: about 123 packets
+in flight × 1448 B ÷ 74 ms ≈ 19.3 Mbps, exactly x_0.
+
+The sliding Jain plot shows how this plays out over time (BBR's state from
+the `ss` samples of trials 1 and 2):
+
+- When t < 11s: CUBIC takes over, and J falls to 0.56. BBR measured min RTT =
+  20 ms before the queue filled, so its cap is 2 × bw × 20 ms. Once CUBIC
+  fills the queue the real RTT is about 90 ms, so the cap allows far less
+  than BBR's share. BBR's delivery rate falls, which lowers its bandwidth
+  estimate (down to about 3.5 Mbps), which lowers the cap further.
+- When t = 11s: BBR's 10 s min RTT estimate expires. ProbeRTT can't find a
+  lower RTT because CUBIC keeps the queue full, so the estimate jumps to
+  about 87 ms. The cap grows about 4×, BBR's rate climbs back, and J reaches
+  0.99 by 18 s.
+- When t > 11s: J swings between about 0.82 and 0.98. When a loss makes
+  CUBIC drain the queue, BBR can measure a min RTT near 20 ms again (seen at
+  30 s and 50 s), and its cap shrinks until that estimate expires. BBR's
+  share therefore rises and falls with CUBIC's loss cycle and BBR's 10 s
+  min RTT window. This is also why 4 BDP has by far the widest spread across
+  trials (± 3% share, vs. ± 0.2% at the shallow buffers).
+
+At 0.1 and 1 BDP the J curves are flat from the first window onward, so the
+split is set within a few seconds and never changes.
+
+The two regimes switch over when the buffer becomes larger than what BBR
+keeps queued beyond the BDP. With `cwnd_gain` = 2 that is up to 1 BDP of
+packets. While BBR's own packets can fill the buffer, CUBIC's losses come
+from BBR. Once the buffer has room left over, CUBIC builds a queue that BBR
+doesn't account for, and BBR's in-flight cap becomes the limit. With only
+three buffer sizes, the data places the switch somewhere between 1 and
+4 BDP.
+
+## E5
+
+## E6

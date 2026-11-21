@@ -1,0 +1,34 @@
+sh modprobe tcp_bbr
+sh mkdir -p project-cc/data/e4
+sh python3 project-cc/scripts/cpumon.py --out project-cc/data/e4/e4_b0.1_cpu.csv --duration 420 &
+sh rm -f project-cc/data/e4/e4_b0.1_bbr-cubic_t1_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t1_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t1_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t1_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t1_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e4/e4_b0.1_bbr-cubic_t2_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t2_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t2_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t2_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t2_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e4/e4_b0.1_bbr-cubic_t3_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t3_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t3_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t3_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t3_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e4/e4_b0.1_bbr-cubic_t4_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t4_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t4_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t4_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t4_snd0.json
+snd0 sleep 12
+sh rm -f project-cc/data/e4/e4_b0.1_bbr-cubic_t5_*
+snd0 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t5_snd0_ss.txt &
+snd1 timeout 70 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.01; done' > project-cc/data/e4/e4_b0.1_bbr-cubic_t5_snd1_ss.txt &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t5_snd1.json &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e4/e4_b0.1_bbr-cubic_t5_snd0.json
+snd0 sleep 12
+sh pkill -f cpumon.py

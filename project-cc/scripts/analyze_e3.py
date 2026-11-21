@@ -23,37 +23,28 @@ Markdown table for the README.
 
 from dataclasses import dataclass
 
-import matplotlib
-
-matplotlib.use("Agg")  # write files only; no display needed
 import matplotlib.pyplot as plt
 import numpy as np
 from ccdata import (
     DATA_DIR,
     PLOTS_DIR,
-    IperfRun,
+    aligned_intervals,
     jain,
     load_iperf,
     load_ss,
+    mean_std,
+    sliding_jain,
     steady_cwnd,
     steady_retransmits,
     steady_rtt,
     steady_throughput,
 )
+from ccplot import ALGO_STYLE, INK, MUTED, style_axes
 
 E3_DIR = DATA_DIR / "e3"
 SETTING = "d40"  # --delay1 40ms
 ALGORITHMS = ["reno", "cubic"]
 TRIALS = range(1, 6)
-WINDOW = 10  # 0.5 s intervals per Jain window = 5 s
-
-# Fixed color per algorithm (validated categorical slots 1 and 2), plus a
-# hatch so the two never differ by color alone.
-STYLE = {
-    "reno": dict(color="#2a78d6", hatch="", label="Reno"),
-    "cubic": dict(color="#eb6834", hatch="//", label="CUBIC"),
-}
-INK, MUTED, GRID = "#2b2b29", "#6b6a63", "#e4e3dd"
 
 
 @dataclass
@@ -70,34 +61,6 @@ class Trial:
 
 def file_stem(algo: str, trial: int, sender: str) -> str:
     return f"e3_{SETTING}_{algo}_t{trial}_{sender}"
-
-
-def aligned_intervals(run0: IperfRun, run1: IperfRun):
-    """Pair up the two flows' 0.5 s intervals by wall-clock time.
-
-    The flows start a few milliseconds apart, so interval k of one flow
-    lines up with interval k + shift of the other. Returns the two matched
-    throughput lists and the end times (s since the later flow started).
-    """
-    step = run0.interval_ends[0] - run0.interval_starts[0]
-    shift = round((run1.start - run0.start) / step)
-    x0, x1, ends = run0.mbps, run1.mbps, run0.interval_ends
-    if shift > 0:  # snd1 started later: drop snd0's first intervals
-        x0, ends = x0[shift:], [e - shift * step for e in ends[shift:]]
-    elif shift < 0:  # snd0 started later: drop snd1's first intervals
-        x1 = x1[-shift:]
-    n = min(len(x0), len(x1))
-    return np.array(x0[:n]), np.array(x1[:n]), np.array(ends[:n])
-
-
-def sliding_jain(x0, x1, ends):
-    """Jain's index of the two flows' mean throughput over each 5 s window."""
-    times, values = [], []
-    for end in range(WINDOW, len(x0) + 1):
-        window = slice(end - WINDOW, end)
-        times.append(ends[end - 1])
-        values.append(jain([x0[window].mean(), x1[window].mean()]))
-    return np.array(times), np.array(values)
 
 
 def load_trial(algo: str, trial: int) -> Trial:
@@ -142,11 +105,6 @@ def summarize(trials: list[Trial]) -> dict[str, np.ndarray]:
     }
 
 
-def fmt(values: np.ndarray, digits: int = 2) -> str:
-    """mean +- sample standard deviation"""
-    return f"{values.mean():.{digits}f} ± {values.std(ddof=1):.{digits}f}"
-
-
 def print_table(stats: dict[str, dict[str, np.ndarray]]) -> None:
     rows = [
         ("x_0, 20 ms path (Mbps)", "x0", 1),
@@ -162,23 +120,12 @@ def print_table(stats: dict[str, dict[str, np.ndarray]]) -> None:
         ("(RTT_1 / RTT_0)²", "rtt_ratio_sq", 2),
         ("Jain's index (whole run)", "jain", 3),
     ]
-    names = [STYLE[a]["label"] for a in stats]
+    names = [ALGO_STYLE[a]["label"] for a in stats]
     print("| Metric | " + " | ".join(names) + " |")
     print("|---" * (len(names) + 1) + "|")
     for label, key, digits in rows:
-        cells = [fmt(s[key], digits) for s in stats.values()]
+        cells = [mean_std(s[key], digits) for s in stats.values()]
         print(f"| {label} | " + " | ".join(cells) + " |")
-
-
-def style_axes(ax) -> None:
-    """Recessive axes: light horizontal grid, no top/right spines."""
-    ax.grid(axis="y", color=GRID, linewidth=0.8)
-    ax.set_axisbelow(True)
-    for side in ("top", "right"):
-        ax.spines[side].set_visible(False)
-    for side in ("left", "bottom"):
-        ax.spines[side].set_color(MUTED)
-    ax.tick_params(colors=MUTED, labelcolor=INK)
 
 
 def grouped_bars(ax, groups, stats, keys) -> None:
@@ -195,12 +142,12 @@ def grouped_bars(ax, groups, stats, keys) -> None:
             width,
             yerr=stds,
             capsize=4,
-            color=STYLE[algo]["color"],
-            hatch=STYLE[algo]["hatch"],
+            color=ALGO_STYLE[algo]["color"],
+            hatch=ALGO_STYLE[algo]["hatch"],
             edgecolor="white",
             linewidth=0,
             error_kw=dict(ecolor=INK, elinewidth=1),
-            label=STYLE[algo]["label"],
+            label=ALGO_STYLE[algo]["label"],
         )
         ax.bar_label(bars, fmt="%.1f", padding=3, color=INK, fontsize=8)
     ax.set_xticks(centers, groups)
@@ -245,7 +192,7 @@ def plot_jain(trials_by_algo, path) -> None:
         t = trials[0].jain_t[:n]
         values = np.array([tr.jain[:n] for tr in trials])
         mean, std = values.mean(axis=0), values.std(axis=0, ddof=1)
-        color = STYLE[algo]["color"]
+        color = ALGO_STYLE[algo]["color"]
         ax.fill_between(
             t,
             mean - std,
@@ -259,10 +206,10 @@ def plot_jain(trials_by_algo, path) -> None:
             mean,
             color=color,
             linewidth=2,
-            label=f"{STYLE[algo]['label']} (mean ± std)",
+            label=f"{ALGO_STYLE[algo]['label']} (mean ± std)",
         )
         ax.annotate(
-            STYLE[algo]["label"],
+            ALGO_STYLE[algo]["label"],
             (t[-1], mean[-1]),
             xytext=(6, 0),
             textcoords="offset points",
