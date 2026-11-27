@@ -19,6 +19,77 @@
 
 ## E1
 
+A single flow with a `--buf` of 1, executed for each algorithm. The question
+is how cwnd changes depending on the algorithm.
+
+### How to run
+
+In the project root (same level as this readme), run:
+
+```bash 
+sudo python3 project-cc/dumbbell.py --bw 50 --delay 10ms --buf 1
+```
+
+Then, in mininet, run:
+
+```bash
+mininet> source project-cc/scripts/e1.mn
+```
+
+This runs all 15 trials (Reno, CUBIC, and BBR, 5 each) and writes the raw data to `project-cc/data/e1/`.
+
+When it finishes, `exit` Mininet and regenerate the table and plot (`project-cc/plots/e1_cwnd.png`):
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib
+python3 project-cc/scripts/analyze_e1.py
+```
+
+### Setup
+
+- Bottleneck C = 50 Mbps with B = 1 BDP of `snd0`'s path = 83 packets.
+- Each trial runs for 60 s, and each algorithm runs 5 trials, totaling 15 trials.
+- Steady-state values skip the first 5 s (slow start). Throughput comes from
+  the iperf3 logs, and RTT and cwnd are averages of the `ss` samples. Every
+  number is the mean ± standard deviation over the 5 trials.
+- CPU was monitored with `top` during the run. CPU usage never went past
+  10%, indicating that the results correctly reflected TCP.
+
+### Results
+
+| Metric | Reno | CUBIC | BBR |
+|---|---|---|---|
+| RTT (ms) | 30.9 ± 0.1 | 34.7 ± 0.3 | 28.1 ± 0.8 |
+| cwnd (packets) | 128.1 ± 0.6 | 144.2 ± 1.3 | 181.4 ± 0.2 |
+| Retransmits after 5 s | 74.6 ± 30.1 | 39.4 ± 7.3 | 53.6 ± 81.0 |
+
+![E1 cwnd over time for all three algorithms](project-cc/plots/e1_cwnd.png)
+
+### Analysis
+
+RTT is similar for all three algorithms. Mean cwnd is lowest in Reno and highest in
+BBR. This is a byproduct of the algorithms' controls: Reno increases its cwnd after
+loss more cautiously, while Cubic is more aggressive, and BBR ignores loss entirely.
+
+BBR's ignorance of loss is also what drives its relatively high retransmission rate
+(53.6 ± 81.0), including the incredibly high standard deviation. Since BBR does not respond to
+frequent retransmissions, it does not adjust its cwnd to lower loss. Reno has a
+similarly high retransmission rate (74.6 ± 30.1), because it raises its cwnd at a constant rate
+after the end of slow-start. Therefore, it will continuously raise its cwnd until
+loss occurs. In contrast, CUBIC has a much lower retransmission rate (39.4 ± 7.3), since
+it slows down its cwnd increase upon approaching `W_max`.
+
+The plot aligns with the models. Reno shows an AIMD sawtooth: the cwnd increases linearly
+to about 160, after which loss occurs, and it halves to about 80. This repeats until
+about 25 s into the run, after which the sawtooth becomes slightly less pronounced
+for a time, reflecting variation among the trials. CUBIC shows a much less drastic
+sawtooth, demonstrating the drop to 70% of the cwnd on loss. Because of the more
+aggressive cwnd increase and the less aggressive cwnd drop after loss, the cwnd
+mean is higher than in Reno, at about 150 for most of the run. BBR shows 
+the highest mean cwnd, with a drastic drop every 10 seconds due to ProbeRTT. 
+ProbeBW raises the cwnd after each drop to over 175, and keeps it there, 
+reflecting a consistent bandwidth. 
+
 ## E2
 
 ## E3
