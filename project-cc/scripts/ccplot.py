@@ -10,9 +10,9 @@ import matplotlib
 matplotlib.use("Agg")  # write files only; no display needed
 
 ALGO_STYLE = {
-    "reno": dict(color="#2a78d6", hatch="", label="Reno"),
-    "cubic": dict(color="#eb6834", hatch="//", label="CUBIC"),
-    "bbr": dict(color="#1baf7a", hatch="..", label="BBR"),
+    "reno": dict(color="#2a78d6", hatch="", label="Reno", stacked_color="#161678"),
+    "cubic": dict(color="#eb6834", hatch="//", label="CUBIC", stacked_color="#880f06"),
+    "bbr": dict(color="#1baf7a", hatch="..", label="BBR", stacked_color="#076121"),
 }
 
 # Text and axis tokens: text never wears a series color.

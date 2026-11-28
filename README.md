@@ -92,6 +92,129 @@ reflecting a consistent bandwidth.
 
 ## E2
 
+A single flow with a varying bottleneck buffer (0.1, 1, and 4 BDP), executed for each algorithm. 
+The question is how queuing delay changes depending on the algorithm and bottleneck buffer size.
+
+### How to run
+
+Each buffer size needs its own Mininet run, because `--buf` is a
+`dumbbell.py` option. In the project root, for each `<buf>` in `0.1`, `1`,
+`4`:
+
+```bash
+sudo python3 project-cc/dumbbell.py --bw 35 --delay 10ms --buf <buf>
+```
+
+Then, in Mininet:
+
+```bash
+mininet> source project-cc/scripts/e2_b<buf>.mn
+```
+
+Each script:
+
+- loads the `tcp_bbr` kernel module (it isn't loaded by default)
+- runs 5 trials and writes the raw data to `project-cc/data/e2/`
+- records every core's CPU utilisation to `e2_b<buf>_cpu.csv` with
+  `project-cc/scripts/cpumon.py`
+
+Each script takes about 15 minutes. `exit` Mininet before starting the next
+buffer size.
+
+If a run is interrupted, clean up with:
+
+```bash
+sudo mn -c
+```
+
+```bash
+sudo pkill iperf3; sudo pkill -f cpumon.py
+```
+
+Then regenerate the table and plots (`project-cc/plots/e2_delay.png`,
+`project-cc/plots/e2_cwnd.png`):
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib
+python3 project-cc/scripts/analyze_e2.py
+```
+
+### Setup
+
+- Bottleneck C = 35 Mbps. RTT_min = 20 ms and BDP = 58 packets. 
+  B = 0.1, 1 and 4 BDP = 6, 58 and 223 packets.
+- C was reduced to 35, from the usual 50, due to issues with CPU exhaustion.
+- Each trial runs for 60 s, and each algorithm runs 5 trials, totaling 15 trials
+  per script, and 45 trials across all 3 scripts.
+- Steady-state values skip the first 5 s, as in E1. Every number is the
+  mean ± standard deviation over the 5 trials.
+- CPU: `cpumon.py` samples `/proc/stat` every 0.5 s during every trial. The
+  table reports the busiest single core during each trial. The busiest CPU
+  core was at 62.4%, preventing CPU usage from affecting the results.
+
+### Results
+
+| Metric | Reno | CUBIC | BBR |
+|---|---|---|---|
+| x (Mbps) | 30.3 ± 4.4 | 31.1 ± 3.4 | 32.6 ± 0.2 |
+| Link utilisation (%) | 86.7 ± 12.6 | 88.8 ± 9.6 | 93.1 ± 0.7 |
+| Queueing delay (ms) | 23.4 ± 25.8 | 27.3 ± 29.4 | 4.9 ± 2.9 |
+| RTT (ms) | 43.4 ± 25.8 | 47.3 ± 29.4 | 24.9 ± 2.9 |
+| cwnd (packets) | 120.1 ± 79.7 | 132.9 ± 88.7 | 124.0 ± 5.4 |
+| Retransmits after 5 s | 150.3 ± 149.0 | 131.5 ± 145.1 | 1993.0 ± 2914.1 |
+| Busiest CPU core during trial (%) | 42.3 ± 4.7 | 46.8 ± 15.6 | 41.9 ± 5.3 |
+
+![E2 queuing delay for each BDP](project-cc/plots/e2_delay.png)
+
+![E2 cwnd over time for each BDP](project-cc/plots/e2_cwnd.png)
+
+### Analysis
+
+All three algorithms have a steady-state throughput near 35 Mbps, indicating nearly
+full usage of the available bandwidth. This is reflected in the 86%+ link
+utilization in all the algorithms. However, the queuing delay demonstrates
+BBR's effectiveness in maintaining a small queue: its delay averages at
+about 4.9 ms, in contrast with Reno's 23.4 ms and CUBIC's 27.3 ms. The
+RTT is similarly much lower in BBR, being only half that of Reno and CUBIC.
+Retransmissions are extraordinarily high in BBR, which is likely a consequence
+of a small buffer size causing constant loss, which BBR does not
+adjust for.
+
+The measured queueing delay matches the models. C = 35 in all runs, since 
+`--bw` was adjusted downward due to CPU overutilization. With BDP = 0.1,
+B / C = 0.003 s, or about 3 ms. With such a low BDP, all three
+algorithms have roughly this queueing delay. However, as the BDP climbs,
+both loss-based algorithms experience an increase in queueing delay. At
+BDP = 1, the delay for both is about 13 ms, closer to the peak B / C =
+0.03 s, or about 30 ms. At BDP = 4, Reno's delay increases to about 60 ms
+and CUBIC's to about 65 ms, about half of the peak B / C = 114 ms, since,
+as expected, the average remains lower than the peak. This reflects the
+fact that the loss-based algorithms aggressively fill their queues, as they increasingly
+grow the cwnd until packets are lost. In contrast, BBR does not adjust for loss,
+which can be seen in its much lower queueing delay: it never grows past 10 ms.
+
+The link utilization also matches what is expected. At BDP = 0.1, Reno and
+CUBIC idle for 20-30% of the time. In exchange, the queueing delay is low,
+since the queues are not being filled up at such a low BDP. BBR still 
+maintains a high 92% utilization rate. As the BDP rises, link utilization
+rises with it, at the cost of rising queueing delays in Reno and CUBIC.
+Therefore, there is a trade-off between queueing delay and link utilization
+for loss-based algorithms, where more link usage causes queues to fill up.
+
+The cwnd over time for each BDP reflects further on the controls of each
+algorithm. At BDP = 0.1, the loss-based algorithms constantly experience
+filled up queues and packet loss, forcing their cwnds to low values. BBR
+ignores these losses, at the cost of high retransmission rates, with the
+RTT variations causing cwnd fluctuations over time. At BDP = 1, the gap
+between BBR and the loss-based algorithms narrows, and BBR's cwnd stabilizes,
+as the higher BDP allows Reno and CUBIC to send more packets before the 
+queue fills up. At BDP = 4, Reno and CUBIC are able to set their cwnds much
+higher before they start experiencing loss, resulting in more packets sent
+at the cost of a higher queueing delay. In contrast, BBR keeps its cwnd
+relatively stable regardless of the BDP, at a cwnd of around 125 packets,
+since it does not push its cwnd until loss. This allows it to maintain a low
+queueing delay at high BDP values.
+
 ## E3
 
 Two flows running the same algorithm share the bottleneck, but `snd1`'s
