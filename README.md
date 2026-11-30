@@ -496,4 +496,167 @@ three buffer sizes, the data places the switch somewhere between 1 and
 
 ## E5
 
+A single flow with random (non-congestion) loss on the bottleneck, executed
+for each algorithm at five loss rates. The question is how throughput falls
+with the loss probability p, compared with the Mathis model.
+
+### How to run
+
+Each loss rate needs its own Mininet run, because `--loss` is a
+`dumbbell.py` option. In the project root, for each `<loss>` in `0.01`,
+`0.1`, `0.5`, `1`, `2` (percent, so p = loss / 100):
+
+```bash
+sudo python3 project-cc/dumbbell.py --bw 50 --delay 10ms --buf 1 --loss <loss>
+```
+
+Then, in Mininet:
+
+```bash
+mininet> source project-cc/scripts/e5_l<loss>.mn
+```
+
+Each script:
+
+- loads the `tcp_bbr` kernel module (it isn't loaded by default)
+- runs 15 trials (Reno, CUBIC, and BBR, 5 each) and writes the raw data to
+  `project-cc/data/e5/`
+- records every core's CPU utilisation to `e5_l<loss>_cpu.csv` with
+  `project-cc/scripts/cpumon.py`
+
+Each script takes about 18 minutes. `exit` Mininet before starting the next
+loss rate. If a run is interrupted, clean up with `sudo mn -c`.
+
+When all five are done, regenerate the table and plot
+(`project-cc/plots/e5_throughput.png`):
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib numpy
+python3 project-cc/scripts/analyze_e5.py
+```
+
+### Setup
+
+- Bottleneck C = 50 Mbps, d = 10 ms (RTT_min = 20 ms, confirmed with `ping`:
+  20.1 ms), B = 1 BDP = 83 packets (`tc` shows `netem limit 83`).
+- `--loss` sets netem random loss on the s1 → s2 (data) direction only, so
+  ACKs are never dropped. p = 0.0001, 0.001, 0.005, 0.01 and 0.02.
+- Each trial runs for 60 s, with 5 trials per algorithm and loss rate
+  (75 trials in total). Steady-state values skip the first 5 s, as in E1–E4.
+  Every number is the mean ± standard deviation over the 5 trials.
+- Mathis prediction: x = (MSS / RTT) · √(3 / (2p)), computed per trial with
+  that trial's `mss:` (1448 B) and mean steady-state `rtt:` from the `ss`
+  samples, then capped at C. The plot's Mathis curve uses Reno's mean RTT.
+- Run on a Multipass VM (Ubuntu 26.04.1, kernel 7.0.0-43-generic, 2 vCPUs,
+  4 GB RAM). CPU: `cpumon.py` sampled every core every 0.5 s. The busiest
+  core never went above 64% in any trial, so the emulator was not CPU-bound.
+  It is higher than in E4 because this VM has 2 cores instead of 12.
+
+### Results
+
+**Reno**
+
+| Metric | p = 0.0001 | p = 0.001 | p = 0.005 | p = 0.01 | p = 0.02 |
+|---|---|---|---|---|---|
+| Throughput x (Mbps) | 44.76 ± 1.11 | 22.74 ± 0.99 | 9.62 ± 0.19 | 6.75 ± 0.39 | 4.46 ± 0.19 |
+| Utilisation x / C (%) | 89.5 ± 2.2 | 45.5 ± 2.0 | 19.2 ± 0.4 | 13.5 ± 0.8 | 8.9 ± 0.4 |
+| RTT (ms) | 26.6 ± 1.0 | 20.5 ± 0.2 | 20.9 ± 0.0 | 21.2 ± 0.1 | 21.9 ± 0.1 |
+| Mathis prediction, capped at C (Mbps) | 50.00 ± 0.00 | 21.86 ± 0.20 | 9.62 ± 0.01 | 6.70 ± 0.02 | 4.59 ± 0.02 |
+| Measured / Mathis | 0.90 ± 0.02 | 1.04 ± 0.06 | 1.00 ± 0.02 | 1.01 ± 0.06 | 0.97 ± 0.04 |
+| Retransmits after 5 s | 39.6 ± 2.3 | 107.8 ± 4.6 | 235.4 ± 4.3 | 324.0 ± 8.1 | 447.0 ± 8.1 |
+| Busiest CPU core during trial (%) | 43.8 ± 2.4 | 50.5 ± 7.4 | 47.6 ± 9.7 | 48.7 ± 10.8 | 41.3 ± 2.4 |
+
+**CUBIC**
+
+| Metric | p = 0.0001 | p = 0.001 | p = 0.005 | p = 0.01 | p = 0.02 |
+|---|---|---|---|---|---|
+| Throughput x (Mbps) | 47.17 ± 0.24 | 21.01 ± 1.03 | 8.86 ± 0.36 | 6.04 ± 0.23 | 3.79 ± 0.17 |
+| Utilisation x / C (%) | 94.3 ± 0.5 | 42.0 ± 2.1 | 17.7 ± 0.7 | 12.1 ± 0.5 | 7.6 ± 0.3 |
+| RTT (ms) | 29.5 ± 0.5 | 20.4 ± 0.0 | 20.8 ± 0.0 | 21.3 ± 0.1 | 22.2 ± 0.2 |
+| Mathis prediction, capped at C (Mbps) | 48.16 ± 0.85 | 22.03 ± 0.01 | 9.63 ± 0.02 | 6.65 ± 0.03 | 4.52 ± 0.05 |
+| Measured / Mathis | 0.98 ± 0.02 | 0.95 ± 0.05 | 0.92 ± 0.04 | 0.91 ± 0.03 | 0.84 ± 0.03 |
+| Retransmits after 5 s | 27.4 ± 5.9 | 104.4 ± 5.4 | 209.6 ± 3.4 | 278.2 ± 7.9 | 366.4 ± 8.3 |
+| Busiest CPU core during trial (%) | 45.9 ± 4.2 | 42.8 ± 0.9 | 39.7 ± 3.1 | 42.2 ± 4.5 | 39.5 ± 1.5 |
+
+**BBR**
+
+| Metric | p = 0.0001 | p = 0.001 | p = 0.005 | p = 0.01 | p = 0.02 |
+|---|---|---|---|---|---|
+| Throughput x (Mbps) | 46.81 ± 0.05 | 46.90 ± 0.15 | 46.88 ± 0.10 | 46.69 ± 0.08 | 46.22 ± 0.07 |
+| Utilisation x / C (%) | 93.6 ± 0.1 | 93.8 ± 0.3 | 93.8 ± 0.2 | 93.4 ± 0.2 | 92.4 ± 0.1 |
+| RTT (ms) | 23.6 ± 0.1 | 23.6 ± 0.0 | 23.1 ± 0.1 | 22.5 ± 0.0 | 21.9 ± 0.0 |
+| Mathis prediction, capped at C (Mbps) | 50.00 ± 0.00 | 19.03 ± 0.04 | 8.70 ± 0.03 | 6.31 ± 0.01 | 4.58 ± 0.01 |
+| Measured / Mathis | 0.94 ± 0.00 | 2.46 ± 0.01 | 5.39 ± 0.03 | 7.40 ± 0.02 | 10.09 ± 0.03 |
+| Retransmits after 5 s | 21.6 ± 5.4 | 216.8 ± 23.1 | 1120.6 ± 33.6 | 2231.2 ± 19.3 | 4430.2 ± 59.8 |
+| Busiest CPU core during trial (%) | 48.1 ± 3.6 | 44.0 ± 1.1 | 52.0 ± 8.2 | 49.9 ± 10.9 | 42.9 ± 1.3 |
+
+![E5 throughput vs. random loss probability on log-log axes, with the Mathis curve](project-cc/plots/e5_throughput.png)
+
+### Analysis
+
+As p increases, the throughput of the loss-based algorithms drops sharply,
+while BBR stays near full link utilization. At p = 0.02, Reno and CUBIC
+only use 8.9% and 7.6% of the link, whereas BBR still uses 92.4%. This is
+because Reno and CUBIC treat every lost packet as a sign of congestion and
+cut their cwnd, even though the losses here are random and the link is
+otherwise empty. In contrast, BBR does not look at loss, so random loss
+barely affects it.
+
+The plot aligns with the Mathis model, especially for Reno. For
+p ≥ 0.001, Reno's throughput is within 4% of the prediction (measured /
+Mathis = 0.97 to 1.04), and on the log–log plot it falls with the model's
+slope of −1/2: each 10× increase in p cuts throughput by about √10 ≈ 3.2×
+(22.7 Mbps at p = 0.001 vs. 6.75 Mbps at p = 0.01). The model fits because
+its assumptions hold here. Losses are independent and random, Reno halves its
+cwnd on each loss and adds one packet per RTT, and the RTT barely changes
+(20.5 to 21.9 ms). The RTT stays close to RTT_min because Reno's cwnd
+(8 to 40 packets) is below the 83-packet BDP, so the queue stays nearly
+empty. The retransmissions confirm this: for p ≥ 0.001, Reno's and CUBIC's
+retransmissions are within a few percent of p × the packets sent (e.g.
+324 for Reno at p = 0.01, vs. 0.01 × 32,000 ≈ 320), so all of their losses
+come from the random loss and none from a full buffer.
+
+At p = 0.0001, Mathis predicts about 71 Mbps, which is more than the link
+can carry, so the prediction is capped at C = 50 Mbps. Here the link, not
+loss, limits throughput. Reno reaches 89.5% utilization, lower than CUBIC's
+94.3% and BBR's 93.6%, because it also fills the buffer. This is reflected
+in its higher RTT (26.6 ms) and retransmissions (39.6), about twice the ~21
+that random loss alone would cause. After each loss, Reno needs about 80 RTTs
+(≈ 2 s) to grow its cwnd back by one BDP, but a random loss arrives about
+every 2 to 3 s, so its cwnd often drops again before the link is full.
+
+CUBIC behaves similarly to Reno, but falls further below the Mathis
+prediction as p increases (0.98 of the prediction at p = 0.0001, down to
+0.84 at p = 0.02). Mathis is a model of Reno's AIMD (+1 packet per RTT,
+halve on loss). With a 20 ms RTT and such small windows, CUBIC runs in its
+Reno-friendly region, which is designed to match Reno's average throughput,
+so it lands near the same curve. The gap at high p is likely caused by
+retransmission timeouts, which the Mathis model ignores. At p = 0.02,
+CUBIC's cwnd is only about 7 packets (Reno's is about 8). With so few
+packets in flight, a loss often isn't followed by the three duplicate ACKs
+needed for fast retransmit, so the sender has to wait for a timeout
+(at least 200 ms in Linux). CUBIC's slightly smaller window makes this
+happen more often than in Reno. We did not count timeouts directly, so this
+explanation is based on the window sizes.
+
+BBR is almost completely unaffected by random loss: its throughput is
+46.8 Mbps at p = 0.0001 and still 46.2 Mbps at p = 0.02, about 10× the Mathis
+prediction. BBR sets its sending rate from its estimates of the bottleneck
+bandwidth and min RTT, and random loss changes neither of them much. Its
+retransmissions are almost exactly p × the packets sent at every loss rate.
+For example, at p = 0.02 BBR sends about 219,000 packets after slow start,
+and 0.02 × 219,000 ≈ 4,390, close to the 4,430 measured. This means all of
+BBR's retransmissions come from the random loss, and none from overflowing
+the buffer. The small drop in throughput at p = 0.02 is the cost of those
+retransmissions: 2% of the packets have to be sent twice, so throughput is
+about 2% lower than at p = 0.0001 (46.9 × 0.98 ≈ 46.0 Mbps). BBR's RTT of
+22 to 24 ms also shows that it keeps only a small queue (about 2 to 4 ms, or
+8 to 15 packets) from its ProbeBW gain cycling, far from a full 83-packet
+buffer.
+
+Overall, this shows the main weakness of loss-based congestion control:
+Reno and CUBIC cannot tell random loss apart from congestion, so they
+underuse a link that has plenty of capacity. BBR does not rely on loss as a
+signal, so it keeps the link full.
+
 ## E6
