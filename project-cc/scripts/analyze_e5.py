@@ -10,7 +10,7 @@ The network runs with --bw 50 --delay 10ms --buf 1 and --loss in
 algorithm this script reports, as mean +- std over the trials:
 
 * steady-state throughput x and link utilisation x / C
-* measured RTT (mean smoothed RTT from the ss samples)
+* measured RTT (mean smoothed RTT from the ss samples) and mean cwnd
 * the Mathis prediction x = (MSS / RTT) * sqrt(3 / (2p)), capped at C, using
   that trial's MSS and RTT (handout)
 * retransmissions after slow start
@@ -36,6 +36,7 @@ from ccdata import (
     load_ss,
     mean_std,
     peak_core_cpu,
+    steady_cwnd,
     steady_retransmits,
     steady_rtt,
     steady_throughput,
@@ -58,6 +59,7 @@ class Trial:
 
     x: float  # steady-state throughput (Mbps)
     rtt: float  # mean steady-state RTT (ms)
+    cwnd: float  # mean steady-state cwnd (packets)
     mss: int  # bytes, from the ss samples
     mathis: float  # Mathis prediction capped at C (Mbps)
     retx: int  # retransmissions after slow start
@@ -94,6 +96,7 @@ def load_trial(loss: str, algo: str, trial: int, cpu) -> Trial:
     return Trial(
         x=steady_throughput(run),
         rtt=rtt,
+        cwnd=steady_cwnd(samples, run),
         mss=mss,
         mathis=mathis_mbps(mss, rtt, p_of(loss)),
         retx=steady_retransmits(run),
@@ -117,6 +120,7 @@ def summarize(trials: list[Trial]) -> dict[str, np.ndarray]:
         "x": x,
         "util": 100 * x / C_MBPS,
         "rtt": np.array([t.rtt for t in trials]),
+        "cwnd": np.array([t.cwnd for t in trials]),
         "mathis": mathis,
         "ratio": x / mathis,
         "retx": np.array([t.retx for t in trials], dtype=float),
@@ -125,13 +129,14 @@ def summarize(trials: list[Trial]) -> dict[str, np.ndarray]:
 
 
 def print_table(stats: dict[str, dict[str, dict[str, np.ndarray]]]) -> None:
-    """One table per algorithm: rows are metrics, columns are loss rates."""
+    """One table per algorithm: metrics x loss rates (like E4's buffer columns)."""
     rows = [
-        ("Throughput x (Mbps)", "x", 2),
-        ("Utilisation x / C (%)", "util", 1),
+        ("x (Mbps)", "x", 1),
+        ("Link utilisation (%)", "util", 1),
+        ("Mathis prediction, capped at C (Mbps)", "mathis", 1),
+        ("x / Mathis", "ratio", 2),
         ("RTT (ms)", "rtt", 1),
-        ("Mathis prediction, capped at C (Mbps)", "mathis", 2),
-        ("Measured / Mathis", "ratio", 2),
+        ("cwnd (packets)", "cwnd", 1),
         ("Retransmits after 5 s", "retx", 1),
         ("Busiest CPU core during trial (%)", "cpu", 1),
     ]
