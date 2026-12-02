@@ -6,6 +6,7 @@ Two kinds of files come out of every trial:
 * ``<name>.json``  - iperf3 log (``-J --logfile``) with 0.5 s throughput intervals
 * ``<name>_ss.txt`` - sampler output: a Unix timestamp line, then the
   ``ss -tin`` output for the connections to the receiver, repeated every ~10 ms
+  (every ~100 ms in E6, which runs up to 64 samplers at once)
 
 Experiments that record CPU load also have one ``<experiment>_<setting>_cpu.csv``
 per configuration, written by ``cpumon.py`` while all of its trials run.
@@ -16,6 +17,7 @@ data the same way.
 
 import csv
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -179,6 +181,84 @@ def sliding_jain(x0, x1, ends, window: int = 10):
         times.append(ends[end - 1])
         values.append(jain([x0[span].mean(), x1[span].mean()]))
     return np.array(times), np.array(values)
+
+
+@dataclass
+class AlignedRuns:
+    """N concurrent flows' 0.5 s intervals, matched by wall-clock time."""
+
+    mbps: np.ndarray  # shape (flows, intervals)
+    retransmits: np.ndarray  # shape (flows, intervals)
+    ends: np.ndarray  # interval end times, s since the last flow started
+
+
+def aligned_intervals_n(runs: list[IperfRun]) -> AlignedRuns:
+    """Line up N concurrent flows' intervals (the N-flow aligned_intervals).
+
+    Every flow drops the intervals it ran before the last flow started, and
+    all are cut to the shortest, so column k covers the same 0.5 s for every
+    flow and every column has all N flows running.
+    """
+    step = runs[0].interval_ends[0] - runs[0].interval_starts[0]
+    latest = max(r.start for r in runs)
+    shifts = [round((latest - r.start) / step) for r in runs]
+    k = min(len(r.mbps) - s for r, s in zip(runs, shifts))
+    if k <= 0:
+        raise ValueError("flows never ran at the same time")
+    mbps = np.array([r.mbps[s : s + k] for r, s in zip(runs, shifts)])
+    retx = np.array([r.interval_retransmits[s : s + k] for r, s in zip(runs, shifts)])
+    ends = step * np.arange(1, k + 1)
+    return AlignedRuns(mbps=mbps, retransmits=retx, ends=ends)
+
+
+def resample_cwnd(samples: list[SsSample], grid: np.ndarray) -> np.ndarray:
+    """One flow's cwnd at each grid time (Unix s), holding the last sample.
+
+    The sampler's period jitters, so a fixed-width bin can hold zero or two
+    samples; holding the last value gives exactly one per grid point. Grid
+    points before the first sample are NaN.
+    """
+    t = np.array([s.t for s in samples])
+    cwnd = np.array([s.cwnd for s in samples], dtype=float)
+    idx = np.searchsorted(t, grid, side="right") - 1
+    out = np.full(len(grid), np.nan)
+    ok = idx >= 0
+    out[ok] = cwnd[idx[ok]]
+    return out
+
+
+def summed_cwnd(sample_lists: list[list[SsSample]], t_from: float, t_to: float,
+                bin_s: float = 0.1):
+    """Resample every flow's cwnd onto one grid and sum them.
+
+    Returns (grid in s since t_from, per-flow matrix of shape (flows, bins),
+    summed cwnd). The sum is what the bottleneck queue sees; its spread is
+    the sigma_W of the BDP/sqrt(N) model.
+    """
+    grid = np.arange(t_from, t_to, bin_s)
+    per_flow = np.array([resample_cwnd(s, grid) for s in sample_lists])
+    return grid - t_from, per_flow, per_flow.sum(axis=0)
+
+
+def acked_goodput(samples: list[SsSample], t_from: float, t_to: float) -> float:
+    """Delivered throughput (Mbps) between t_from and t_to, from bytes_acked.
+
+    Unlike iperf3's sender intervals, which count bytes written into the
+    socket, this counts bytes the receiver acknowledged, at the sampler's
+    real timestamps. With many flows, send buffers can grow by megabytes
+    during the window and push iperf3's sum above the link rate. The samples
+    stop at the first drop in bytes_acked, where the data socket closed and
+    only iperf3's control socket was left.
+    """
+    window = [s for s in samples if t_from <= s.t <= t_to]
+    for k in range(1, len(window)):
+        if window[k].bytes_acked < window[k - 1].bytes_acked:
+            window = window[:k]
+            break
+    if len(window) < 2:
+        return math.nan
+    first, last = window[0], window[-1]
+    return (last.bytes_acked - first.bytes_acked) * 8 / (last.t - first.t) / 1e6
 
 
 def mean_std(values, digits: int = 2) -> str:

@@ -3,3 +3,5 @@
 */**/__pycache__
 Instructions/
 *.csv
+# E6 ss samples are 3.4 GB (100 ms x up to 64 flows)
+project-cc/data/e6/*_ss.txt

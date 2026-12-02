@@ -1,0 +1,514 @@
+sh modprobe tcp_bbr
+sh mkdir -p project-cc/data/e6
+sh python3 project-cc/scripts/cpumon.py --out project-cc/data/e6/e6_n16_b0.25_cpu.csv --duration 1248 &
+sh rm -f project-cc/data/e6/e6_n16_b0.25_reno_t1_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t1_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t1_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_reno_t2_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t2_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t2_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_reno_t3_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t3_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t3_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_reno_t4_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t4_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t4_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_reno_t5_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_reno_t5_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C reno -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_reno_t5_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_cubic_t1_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t1_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_cubic_t2_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t2_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_cubic_t3_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t3_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_cubic_t4_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t4_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_cubic_t5_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C cubic -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_cubic_t5_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_bbr_t1_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t1_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_bbr_t2_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t2_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_bbr_t3_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t3_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_bbr_t4_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t4_snd15.json
+snd0 sleep 12
+sh rm -f project-cc/data/e6/e6_n16_b0.25_bbr_t5_*
+snd0 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd0_ss.txt &
+snd1 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.102:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd1_ss.txt &
+snd2 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.103:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd2_ss.txt &
+snd3 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.104:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd3_ss.txt &
+snd4 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.105:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd4_ss.txt &
+snd5 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.106:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd5_ss.txt &
+snd6 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.107:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd6_ss.txt &
+snd7 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.108:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd7_ss.txt &
+snd8 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.109:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd8_ss.txt &
+snd9 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.110:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd9_ss.txt &
+snd10 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.111:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd10_ss.txt &
+snd11 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.112:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd11_ss.txt &
+snd12 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.113:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd12_ss.txt &
+snd13 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.114:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd13_ss.txt &
+snd14 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.115:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd14_ss.txt &
+snd15 timeout 72 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.116:5201; sleep 0.1; done' > project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd15_ss.txt &
+snd0 iperf3 -c 10.0.0.101 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd0.json &
+snd1 iperf3 -c 10.0.0.102 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd1.json &
+snd2 iperf3 -c 10.0.0.103 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd2.json &
+snd3 iperf3 -c 10.0.0.104 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd3.json &
+snd4 iperf3 -c 10.0.0.105 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd4.json &
+snd5 iperf3 -c 10.0.0.106 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd5.json &
+snd6 iperf3 -c 10.0.0.107 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd6.json &
+snd7 iperf3 -c 10.0.0.108 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd7.json &
+snd8 iperf3 -c 10.0.0.109 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd8.json &
+snd9 iperf3 -c 10.0.0.110 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd9.json &
+snd10 iperf3 -c 10.0.0.111 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd10.json &
+snd11 iperf3 -c 10.0.0.112 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd11.json &
+snd12 iperf3 -c 10.0.0.113 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd12.json &
+snd13 iperf3 -c 10.0.0.114 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd13.json &
+snd14 iperf3 -c 10.0.0.115 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd14.json &
+snd15 iperf3 -c 10.0.0.116 -C bbr -t 60 -i 0.5 -J --logfile project-cc/data/e6/e6_n16_b0.25_bbr_t5_snd15.json
+snd0 sleep 12
+sh pkill -f cpumon.py

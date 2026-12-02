@@ -8,7 +8,7 @@ Dumbbell topology for the TCP congestion control project.
 
 Usage:
     sudo python3 dumbbell.py [--bw 50] [--delay 10ms] [--delay1 40ms]
-                             [--buf 1] [--loss 0]
+                             [--buf 1] [--loss 0] [--n 2]
 
 Addresses: snd<i> = 10.0.0.<1+i>, rcv<i> = 10.0.0.<101+i>
 Bottleneck queue: s1-eth1 (s1 -> s2 direction)
@@ -107,7 +107,16 @@ def main():
         default=0,
         help="random loss on the bottleneck in percent, for E5 (default 0)",
     )
+    p.add_argument(
+        "--n",
+        type=int,
+        default=2,
+        help="number of sender/receiver pairs, for E6 (default 2, max 154)",
+    )
     a = p.parse_args()
+    # rcv<i> = 10.0.0.<101+i> must stay inside the /24
+    if not 1 <= a.n <= 154:
+        p.error("--n must be between 1 and 154")
 
     # Size the buffer from snd0's path: BDP = C x RTT_min, converted from bits
     # to packets because max_queue_size counts packets, not bytes.
@@ -116,10 +125,10 @@ def main():
     q = max(1, round(a.buf * bdp_pkts))
     print(
         f"*** RTT_min = {rtt * 1000:.0f} ms, BDP = {bdp_pkts:.0f} pkts, "
-        f"B = {a.buf} x BDP = {q} pkts"
+        f"B = {a.buf} x BDP = {q} pkts, N = {a.n} senders"
     )
 
-    topo = Dumbbell(bw=a.bw, delay=a.delay, delay1=a.delay1, q=q, loss=a.loss)
+    topo = Dumbbell(n=a.n, bw=a.bw, delay=a.delay, delay1=a.delay1, q=q, loss=a.loss)
     # Standalone learning switches: no OpenFlow controller needed
     net = Mininet(topo=topo, link=TCLink, switch=OVSBridge, controller=None)
     net.start()
