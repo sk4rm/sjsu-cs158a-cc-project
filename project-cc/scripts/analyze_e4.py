@@ -32,7 +32,7 @@ from ccdata import (
     PLOTS_DIR,
     aligned_intervals,
     jain,
-    load_cpu,
+    load_cpu_if_present,
     load_iperf,
     load_ss,
     mean_std,
@@ -103,10 +103,9 @@ def load_trial(buf: str, trial: int, cpu) -> Trial:
 
 def load_buffer(buf: str) -> list[Trial] | None:
     """All trials for one buffer size, or None if it hasn't been run yet."""
-    cpu_path = E4_DIR / f"e4_b{buf}_cpu.csv"
-    if not cpu_path.exists():
+    if not list(E4_DIR.glob(f"e4_b{buf}_*_t1_snd0.json")):
         return None
-    cpu = load_cpu(cpu_path)
+    cpu = load_cpu_if_present(E4_DIR / f"e4_b{buf}_cpu.csv")
     return [load_trial(buf, t, cpu) for t in TRIALS]
 
 

@@ -30,7 +30,7 @@ from ccdata import (
     DATA_DIR,
     PLOTS_DIR,
     STEADY_START_S,
-    load_cpu,
+    load_cpu_if_present,
     load_iperf,
     load_ss,
     mean_std,
@@ -40,7 +40,6 @@ from ccdata import (
     steady_samples,
     steady_throughput,
 )
-from itertools import chain
 from ccplot import ALGO_STYLE, INK, style_axes
 
 E2_DIR = DATA_DIR / "e2"
@@ -51,8 +50,6 @@ LINK_MBPS = 35  # --bw
 CPU_LIMIT = 90  # % on one core above which a trial measured the VM, not TCP
 MIN_RTT = 20  # ms
 
-# Legends go under the x-axis label so they never cover bars or lines.
-LEGEND_BELOW = dict(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16))
 
 
 @dataclass
@@ -87,10 +84,9 @@ def load_trial(buf: str, algo: str, trial: int, cpu) -> Trial:
 
 def load_buffer(buf: str) -> list[Trial] | None:
     """All trials for one buffer size, or None if it hasn't been run yet."""
-    cpu_path = E2_DIR / f"e2_b{buf}_cpu.csv"
-    if not cpu_path.exists():
+    if not (E2_DIR / f"{file_stem(ALGORITHMS[0], TRIALS[0], buf)}.json").exists():
         return None
-    cpu = load_cpu(cpu_path)
+    cpu = load_cpu_if_present(E2_DIR / f"e2_b{buf}_cpu.csv")
     return {a: [load_trial(buf, a, t, cpu) for t in TRIALS] for a in ALGORITHMS}
 
 
@@ -108,7 +104,8 @@ def summarize(trials: list[Trial]) -> dict[str, np.ndarray]:
     }
 
 
-def print_table(stats: dict[str, dict[str, np.ndarray]]) -> None:
+def print_tables(stats_by_buf: dict[str, dict[str, dict[str, np.ndarray]]]) -> None:
+    """One Markdown table per algorithm, with one column per buffer size."""
     rows = [
         ("x (Mbps)", "x", 1),
         ("Link utilisation (%)", "util", 1),
@@ -118,12 +115,17 @@ def print_table(stats: dict[str, dict[str, np.ndarray]]) -> None:
         ("Retransmits after 5 s", "retx", 1),
         ("Busiest CPU core during trial (%)", "cpu", 1),
     ]
-    names = [ALGO_STYLE[a]["label"] for a in stats]
-    print("| Metric | " + " | ".join(names) + " |")
-    print("|---" * (len(names) + 1) + "|")
-    for label, key, digits in rows:
-        cells = [mean_std(s[key], digits) for s in stats.values()]
-        print(f"| {label} | " + " | ".join(cells) + " |")
+    names = [f"B = {b} BDP" for b in stats_by_buf]
+    predicted = [f"{float(b) * MIN_RTT:.0f}" for b in stats_by_buf]
+    for algo in ALGORITHMS:
+        print(f"\n**{ALGO_STYLE[algo]['label']}**\n")
+        print("| Metric | " + " | ".join(names) + " |")
+        print("|---" * (len(names) + 1) + "|")
+        for label, key, digits in rows:
+            cells = [mean_std(s[algo][key], digits) for s in stats_by_buf.values()]
+            print(f"| {label} | " + " | ".join(cells) + " |")
+            if key == "delay":
+                print("| Predicted peak queueing delay B / C (ms) | " + " | ".join(predicted) + " |")
 
 
 def cpu_warnings(stats: dict[str, dict[str, np.ndarray]]) -> list[str]:
@@ -178,7 +180,7 @@ def plot_cwnd(trials_by_buf, path) -> None:
             style_axes(axes[i])
 
     fig.suptitle(
-        f"E2: cwnd over time for varying BDPs (mean ± std, {len(TRIALS)} trials per algorithm per buffer)",
+        f"E2: cwnd over time for each buffer size (mean ± std, {len(TRIALS)} trials per algorithm per buffer)",
         color=INK,
     )
     fig.savefig(path, dpi=150)
@@ -186,69 +188,55 @@ def plot_cwnd(trials_by_buf, path) -> None:
 
 
 def plot_delay(stats, path) -> None:
-    fig, ax1 = plt.subplots(figsize=(9, 4.2), layout="constrained")
-    ax2 = ax1.twinx()
+    """Utilization (left) and queueing delay (right) per buffer size.
 
+    Both panels are grouped bars with mean +- std error bars; the right panel
+    adds the model's peak queueing delay B / C = buf x RTT_min per buffer size.
+    """
+    fig, (ax_u, ax_d) = plt.subplots(1, 2, figsize=(11, 4.6), layout="constrained")
     labels = [f"{b} BDP" for b in stats]
     centers = np.arange(len(stats))
-    width = 0.24
+    width = 0.26
 
     for i, algo in enumerate(ALGORITHMS):
         style = ALGO_STYLE[algo]
-        util_means = [s[algo]["util"].mean() for s in stats.values()]
-        util_stds = [s[algo]["util"].std(ddof=1) for s in stats.values()]
-        offset = (i - 1) * (width + 0.02)
-        util_bars = ax1.bar(
-            centers + offset,
-            util_means,
-            width,
-            yerr=util_stds,
-            capsize=4,
-            color=style["color"],
-            hatch=style["hatch"],
-            edgecolor="white",
-            linewidth=0,
-            error_kw=dict(ecolor=INK, elinewidth=1),
-            label=f"{style['label']} (utilization)",
-        )
-        ax1.bar_label(util_bars, fmt="%.0f%%", padding=3, color=INK, fontsize=8)
+        offset = (i - 1) * width
+        for ax, key, fmt in ((ax_u, "util", "%.0f"), (ax_d, "delay", "%.1f")):
+            means = [s[algo][key].mean() for s in stats.values()]
+            stds = [s[algo][key].std(ddof=1) for s in stats.values()]
+            bars = ax.bar(
+                centers + offset,
+                means,
+                width,
+                yerr=stds,
+                capsize=3,
+                color=style["color"],
+                hatch=style["hatch"],
+                edgecolor="white",
+                linewidth=0,
+                error_kw=dict(ecolor=INK, elinewidth=1),
+                label=style["label"],
+            )
+            ax.bar_label(bars, fmt=fmt, padding=3, color=INK, fontsize=8)
 
-        delay_means = np.array([s[algo]["delay"].mean() for s in stats.values()], dtype=float)
-        delay_stds = np.array([s[algo]["delay"].std(ddof=1) for s in stats.values()], dtype=float)
-        ax2.fill_between(
-            centers + offset,
-            delay_means - delay_stds,
-            delay_means + delay_stds,
-            color=style["stacked_color"],
-            alpha=0.18,
-            linewidth=0,
-        )
-        ax2.plot(
-            centers + offset,
-            delay_means,
-            color=style["stacked_color"],
-            linewidth=4,
-            label=f"{ALGO_STYLE[algo]['label']} (delay)",
-        )
+    # Model: a full buffer drains in B / C = buf x RTT_min, the peak delay.
+    for c, buf in zip(centers, stats):
+        ax_d.hlines(float(buf) * MIN_RTT, c - 0.42, c + 0.42, colors=INK, linestyles="dashed",
+                    linewidth=1.5, label="Predicted peak B / C" if c == 0 else None)
 
-    ax1.set_xticks(centers, labels)
-    ax1.set_ylim(0, 105)
-    ax1.set_xlabel("Bottleneck buffer B (multiples of BDP)")
-    ax1.set_ylabel("Link utilization (%)")
-    ax1.set_title("E2: Link utilization and queueing delay per BDP", color=INK, loc="left")
-
-    ax2.set_ylim(0, None)
-    ax2.set_ylabel("Queueing delay (ms)")
-
-    # Below the axes: the bars reach the top at shallow buffers.
-    handles1, labels1 = ax1.get_legend_handles_labels()
-    handles2, labels2 = ax2.get_legend_handles_labels()
-    handles, labels = [None] * 6, [None] * 6
-    handles[::2], handles[1::2] = handles1, handles2
-    labels[::2], labels[1::2] = labels1, labels2
-    ax2.legend(handles, labels, **LEGEND_BELOW, ncol=3)
-    style_axes(ax1)
-
+    for ax in (ax_u, ax_d):
+        ax.set_xticks(centers, labels)
+        ax.set_xlabel("Bottleneck buffer B (multiples of BDP)")
+        style_axes(ax)
+    ax_u.set_ylim(0, 105)
+    ax_u.set_ylabel("Link utilization U = x / C (%)")
+    ax_u.set_title("Link utilization", color=INK, loc="left")
+    ax_d.set_ylabel("Queueing delay = RTT − RTT_min (ms)")
+    ax_d.set_title("Queueing delay vs. predicted peak B / C", color=INK, loc="left")
+    handles, names = ax_d.get_legend_handles_labels()
+    fig.legend(handles, names, frameon=False, loc="outside lower center", ncol=4)
+    fig.suptitle(f"E2: utilization vs. queueing delay, C = {LINK_MBPS} Mbps "
+                 f"(mean ± std, {len(TRIALS)} trials)", color=INK)
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -265,17 +253,10 @@ def main() -> None:
         raise SystemExit("No E2 data found; run the e2_b*.mn scripts first.")
     stats_by_buf = {b: {a: summarize(trials[a]) for a in ALGORITHMS} for b, trials in trials_by_buf.items()}
 
-    trials_by_algo = {
-        a: list(chain.from_iterable(inner.get(a) for inner in trials_by_buf.values()))
-        for a in ALGORITHMS
-    }
-
-    stats_by_algo = {a: summarize(trials) for a, trials in trials_by_algo.items()}
-
     PLOTS_DIR.mkdir(exist_ok=True)
     plot_cwnd(trials_by_buf, PLOTS_DIR / "e2_cwnd.png")
     plot_delay(stats_by_buf, PLOTS_DIR / "e2_delay.png")
-    print_table(stats_by_algo)
+    print_tables(stats_by_buf)
     for warning in cpu_warnings(stats_by_buf):
         print(f"WARNING: {warning}")
     print(f"\nWrote {PLOTS_DIR / 'e2_cwnd.png'} and {PLOTS_DIR / 'e2_delay.png'}")

@@ -31,7 +31,7 @@ import numpy as np
 from ccdata import (
     DATA_DIR,
     PLOTS_DIR,
-    load_cpu,
+    load_cpu_if_present,
     load_iperf,
     load_ss,
     mean_std,
@@ -105,10 +105,7 @@ def load_trial(loss: str, algo: str, trial: int, cpu) -> Trial:
 
 
 def load_loss(loss: str) -> dict[str, list[Trial]]:
-    cpu_path = E5_DIR / f"e5_l{loss}_cpu.csv"
-    if not cpu_path.exists():
-        raise FileNotFoundError(f"{cpu_path} is missing; was cpumon.py running?")
-    cpu = load_cpu(cpu_path)
+    cpu = load_cpu_if_present(E5_DIR / f"e5_l{loss}_cpu.csv")
     return {a: [load_trial(loss, a, t, cpu) for t in TRIALS] for a in ALGORITHMS}
 
 

@@ -9,7 +9,11 @@ Two kinds of files come out of every trial:
   (every ~100 ms in E6, which runs up to 64 samplers at once)
 
 Experiments that record CPU load also have one ``<experiment>_<setting>_cpu.csv``
-per configuration, written by ``cpumon.py`` while all of its trials run.
+per configuration, written by ``cpumon.py`` while all of its trials run. A
+missing CPU log is not an error: its column is reported as ``n/a``.
+
+E6's sampler files are stored xz-compressed (``<name>_ss.txt.xz``) to keep the
+repository small; ``load_ss`` reads either form.
 
 Every analysis script imports these helpers so all experiments parse the
 data the same way.
@@ -17,6 +21,7 @@ data the same way.
 
 import csv
 import json
+import lzma
 import math
 import re
 from dataclasses import dataclass
@@ -94,6 +99,13 @@ def steady_retransmits(run: IperfRun) -> int:
     )
 
 
+def _read_text(path: Path) -> str:
+    """Read a text file, falling back to its xz-compressed copy (path + .xz)."""
+    if path.exists():
+        return path.read_text()
+    return lzma.decompress(path.with_name(path.name + ".xz").read_bytes()).decode()
+
+
 def load_ss(path: Path) -> list[SsSample]:
     """Read a sampler file, keeping one sample per timestamp.
 
@@ -106,7 +118,7 @@ def load_ss(path: Path) -> list[SsSample]:
     t = None
     best = None  # best SsSample seen for the current timestamp
 
-    for line in Path(path).read_text().splitlines():
+    for line in _read_text(Path(path)).splitlines():
         line = line.strip()
         if _TIMESTAMP_LINE.match(line):
             if best is not None:
@@ -262,8 +274,10 @@ def acked_goodput(samples: list[SsSample], t_from: float, t_to: float) -> float:
 
 
 def mean_std(values, digits: int = 2) -> str:
-    """Format trials as "mean ± sample standard deviation"."""
+    """Format trials as "mean ± sample standard deviation" ("n/a" if not recorded)."""
     values = np.asarray(values, dtype=float)
+    if np.isnan(values).all():
+        return "n/a"
     return f"{values.mean():.{digits}f} ± {values.std(ddof=1):.{digits}f}"
 
 
@@ -283,12 +297,20 @@ def load_cpu(path: Path) -> CpuLog:
     return CpuLog(t=data[:, 0], busy=data[:, 1:])
 
 
-def peak_core_cpu(cpu: CpuLog, run: IperfRun) -> float:
+def load_cpu_if_present(path: Path) -> CpuLog | None:
+    """load_cpu, or None when the log was not recorded or not committed."""
+    return load_cpu(path) if path.exists() else None
+
+
+def peak_core_cpu(cpu: CpuLog | None, run: IperfRun) -> float:
     """Highest utilisation (%) any single core reached while run was active.
 
     The handout's check is per core: one core near 100% means the emulator,
     not TCP, limited the result, even if the machine as a whole looks idle.
+    Returns NaN when there is no CPU log.
     """
+    if cpu is None:
+        return math.nan
     during = (cpu.t >= run.start) & (cpu.t <= run.start + run.interval_ends[-1])
     if not during.any():
         raise ValueError("no CPU samples during the run; was cpumon.py running?")

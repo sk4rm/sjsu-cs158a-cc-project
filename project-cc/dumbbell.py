@@ -13,7 +13,7 @@ Usage:
 Addresses: snd<i> = 10.0.0.<1+i>, rcv<i> = 10.0.0.<101+i>
 Bottleneck queue: s1-eth1 (s1 -> s2 direction)
 
-Complete every TODO. Keep the command-line options, host names, and
+Keep the command-line options, host names, and
 addresses unchanged: the commands in the handout depend on them.
 """
 

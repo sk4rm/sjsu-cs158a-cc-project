@@ -15,7 +15,72 @@
 
 ## Environment
 
+The experiments were run by different group members on four Linux machines.
+Every machine used iperf 3.20, Mininet with Open vSwitch, and the kernel's
+built-in Reno and CUBIC plus the `tcp_bbr` module (BBRv1). The kernel strings
+below come from the `system_info` field that iperf3 writes into every JSON log.
+
+| Experiments | Platform | Kernel | Arch | CPU cores |
+|---|---|---|---|---|
+| E1, E2 | WSL2 on a Windows PC | 6.18.33.2-microsoft-standard-WSL2 | x86_64 | TODO |
+| E3, E4 | WSL2 on a second Windows PC | 6.18.33.2-microsoft-standard-WSL2 | x86_64 | 12 |
+| E5 | Ubuntu VM (TODO: hypervisor) | 7.0.0-43-generic | x86_64 | TODO |
+| E6 | Ubuntu 26.04 VM in UTM on a MacBook, 3 GB RAM | 7.0.0-44-generic | arm64 | 4 vCPUs |
+
+Notes:
+
+- Because the machines differ, absolute numbers are only compared within an
+  experiment. The payload ceiling is the same everywhere: at C = 50 Mbps a
+  1514 B frame carries 1448 B of payload, so at most 50 × 1448 / 1514 =
+  47.8 Mbps (95.6% of C) reaches the receiver.
+- CPU was checked for every experiment: with `top` during E1, by rerunning
+  the same load with per-core sampling for E3, and with
+  `project-cc/scripts/cpumon.py` (per-core `/proc/stat` every 0.5 s) during E2,
+  E4, E5 and E6. In the recorded runs no core came near 100%. E2's machine
+  did saturate a core at 50 Mbps, so E2 was run at C = 35 Mbps instead (see E2).
+- The analysis scripts need Python ≥ 3.10 with `matplotlib` and `numpy`.
+  They also run with `uv run project-cc/scripts/analyze_eN.py`, which reads the
+  dependencies from each script's header.
+- Raw data for every trial is in `project-cc/data/eN/`. E6's `ss` sampler
+  files are 3.7 GB uncompressed, so they are committed xz-compressed
+  (`*_ss.txt.xz`, about 180 MB). `ccdata.load_ss` reads either form, so no
+  manual decompression is needed.
+- The "Busiest CPU core" rows come from the `*_cpu.csv` logs. If a log is
+  missing, the scripts still regenerate every other number and print `n/a` in
+  that row.
+
 ## Validation
+
+We checked the emulated network against the theory with the handout's
+configuration (`--bw 50 --delay 10ms --buf 1`), where RTT_min = 20 ms and
+BDP = 50 Mbps × 20 ms / (1500 B × 8) = 83 packets:
+
+```bash
+sudo python3 project-cc/dumbbell.py --bw 50 --delay 10ms --buf 1
+```
+
+```bash
+mininet> sh tc qdisc show dev s1-eth1
+mininet> snd0 ping -c 10 10.0.0.101
+mininet> snd0 iperf3 -c 10.0.0.101 -C cubic -t 30
+```
+
+- **Buffer.** `dumbbell.py` converts `--buf` to packets
+  (`round(buf × BDP)`), prints `B = 1 x BDP = 83 pkts` at startup, and passes it
+  as `max_queue_size`, so `tc` shows an `htb` rate limiter with a
+  `netem limit 83` queue under it. TODO: paste the `tc` output here.
+- **RTT_min.** `ping` gave 20.2 ms (see E3), the configured 2 × 10 ms plus
+  about 0.2 ms of switching and ICMP processing. The `ss` samples agree: the
+  lowest `minrtt` in every E1 trial is 20.0–20.1 ms, so the netem delay
+  timers fired on time. TODO: paste the `ping` output here.
+- **Throughput.** The five 60 s CUBIC runs of E1 use this exact configuration.
+  Their iperf3 `receiver` line averaged 47.62 ± 0.03 Mbps, inside the
+  handout's expected 47–48 Mbps. The gap to C = 50 Mbps is header overhead: each
+  1514 B frame (14 B Ethernet, 20 B IP, 20 B TCP, 12 B TCP timestamp option)
+  carries only 1448 B of data (the `mss:` in `ss`), so the payload ceiling is
+  50 × 1448 / 1514 = 47.82 Mbps. The remaining 0.2 Mbps (0.4%) comes from
+  the start of the run, which iperf3's whole-run average includes: during
+  slow start the window is still below the BDP and the link is partly idle.
 
 ## E1
 
@@ -41,7 +106,7 @@ This runs all 15 trials (Reno, CUBIC, and BBR, 5 each) and writes the raw data t
 When it finishes, `exit` Mininet and regenerate the table and plot (`project-cc/plots/e1_cwnd.png`):
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib numpy
 python3 project-cc/scripts/analyze_e1.py
 ```
 
@@ -69,26 +134,46 @@ python3 project-cc/scripts/analyze_e1.py
 
 RTT is similar for all three algorithms. Mean cwnd is lowest in Reno and highest in
 BBR. This is a byproduct of the algorithms' controls: Reno increases its cwnd after
-loss more cautiously, while Cubic is more aggressive, and BBR ignores loss entirely.
+loss more cautiously, while Cubic is more aggressive, and BBR does not reduce its
+rate on loss at all (BBRv1 only holds its window during loss recovery).
 
-BBR's ignorance of loss is also what drives its relatively high retransmission rate
-(53.6 ± 81.0), including the incredibly high standard deviation. Since BBR does not respond to
-frequent retransmissions, it does not adjust its cwnd to lower loss. Reno has a
+That is also what drives BBR's retransmission count (53.6 ± 81.0) and its very
+high standard deviation: losses only happen when a ProbeBW probe briefly
+overflows the queue, which happens in some trials and not others, and BBR does
+not back off afterwards. Reno has a
 similarly high retransmission rate (74.6 ± 30.1), because it raises its cwnd at a constant rate
 after the end of slow-start. Therefore, it will continuously raise its cwnd until
 loss occurs. In contrast, CUBIC has a much lower retransmission rate (39.4 ± 7.3), since
 it slows down its cwnd increase upon approaching `W_max`.
 
-The plot aligns with the models. Reno shows an AIMD sawtooth: the cwnd increases linearly
-to about 160, after which loss occurs, and it halves to about 80. This repeats until
-about 25 s into the run, after which the sawtooth becomes slightly less pronounced
-for a time, reflecting variation among the trials. CUBIC shows a much less drastic
-sawtooth, demonstrating the drop to 70% of the cwnd on loss. Because of the more
-aggressive cwnd increase and the less aggressive cwnd drop after loss, the cwnd
-mean is higher than in Reno, at about 150 for most of the run. BBR shows 
-the highest mean cwnd, with a drastic drop every 10 seconds due to ProbeRTT. 
-ProbeBW raises the cwnd after each drop to over 175, and keeps it there, 
-reflecting a consistent bandwidth. 
+The plot aligns with the models. To check them quantitatively, we found every
+window cut in the `ss` traces (cwnd falling more than 15% within 0.1 s) after
+slow start.
+
+- **Reno** shows an AIMD sawtooth. The median cut happens at cwnd = 166
+  packets, which is exactly BDP + B = 83 + 83: the window grows until the
+  pipe and the buffer are both full, then loses a packet. After the cut the
+  window is a median 0.50 of its peak, the multiplicative decrease of ½. Climbing
+  back from 83 to 166 at one packet per RTT (about 31 ms) takes 83 × 31 ms ≈
+  2.6 s, and the measured median time between cuts is 2.6 s. The mean trace
+  becomes less regular after about 25 s because the five trials drift out of
+  phase, not because any single trial changes shape.
+- **CUBIC** also cuts at a median W_max = 166 packets (BDP + B), and falls to a
+  median 0.70 of W_max, which matches Linux's β = 0.7. The model then gives
+  K = ∛(166 × 0.3 / 0.4) ≈ 5.0 s to return to W_max. The measured median time
+  between cuts is shorter, 3.4 s. The reason is the flat top of the cubic: at
+  t = 3.4 s, W(t) = 166 − 0.4 × (5.0 − 3.4)³ ≈ 164 packets, within two packets
+  of a full buffer. Packets leave the sender in small bursts, so a burst
+  overflows the queue before the curve reaches its plateau. Because CUBIC
+  spends most of each cycle near W_max and cuts less deeply, its mean cwnd
+  (144) is higher than Reno's (128).
+- **BBR** has the highest mean cwnd, about 181 packets ≈ 2.2 × BDP. BBRv1 sets
+  cwnd to `cwnd_gain` × BtlBw × RTprop = 2 × BDP plus a small allowance for
+  delayed ACKs. cwnd is only a cap; the amount actually in flight is set by
+  pacing at the bandwidth estimate, which is why its RTT (28.1 ms) is the
+  lowest. Every 10 s cwnd drops sharply: that is ProbeRTT, which shrinks the
+  window to 4 packets for about 200 ms to re-measure RTprop. The small dips
+  between them are the ProbeBW gain cycle (1.25× then 0.75× pacing).
 
 ## E2
 
@@ -135,85 +220,125 @@ Then regenerate the table and plots (`project-cc/plots/e2_delay.png`,
 `project-cc/plots/e2_cwnd.png`):
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib numpy
 python3 project-cc/scripts/analyze_e2.py
 ```
 
 ### Setup
 
-- Bottleneck C = 35 Mbps. RTT_min = 20 ms and BDP = 58 packets. 
-  B = 0.1, 1 and 4 BDP = 6, 58 and 223 packets.
+- Bottleneck C = 35 Mbps. RTT_min = 20 ms and BDP = 58 packets.
+  B = 0.1, 1 and 4 BDP = 6, 58 and 233 packets.
 - C was reduced to 35, from the usual 50, due to issues with CPU exhaustion.
 - Each trial runs for 60 s, and each algorithm runs 5 trials, totaling 15 trials
   per script, and 45 trials across all 3 scripts.
 - Steady-state values skip the first 5 s, as in E1. Every number is the
   mean ± standard deviation over the 5 trials.
 - CPU: `cpumon.py` samples `/proc/stat` every 0.5 s during every trial. The
-  table reports the busiest single core during each trial. The busiest CPU
-  core was at 62.4%, preventing CPU usage from affecting the results.
+  busiest core reached 62.4% in any trial, so the emulator was not CPU-bound.
+- Queueing delay = average `rtt` from the `ss` samples − RTT_min (20 ms). The
+  predicted peak is B / C = buf × RTT_min = 2, 20 and 80 ms.
+- At 35 Mbps the payload ceiling is 95.6% of C (1448 B of data per 1514 B
+  frame), so U ≈ 95% means the link is full.
 
 ### Results
 
-| Metric | Reno | CUBIC | BBR |
+**Reno**
+
+| Metric | B = 0.1 BDP | B = 1 BDP | B = 4 BDP |
 |---|---|---|---|
-| x (Mbps) | 30.3 ± 4.4 | 31.1 ± 3.4 | 32.6 ± 0.2 |
-| Link utilisation (%) | 86.7 ± 12.6 | 88.8 ± 9.6 | 93.1 ± 0.7 |
-| Queueing delay (ms) | 23.4 ± 25.8 | 27.3 ± 29.4 | 4.9 ± 2.9 |
-| RTT (ms) | 43.4 ± 25.8 | 47.3 ± 29.4 | 24.9 ± 2.9 |
-| cwnd (packets) | 120.1 ± 79.7 | 132.9 ± 88.7 | 124.0 ± 5.4 |
-| Retransmits after 5 s | 150.3 ± 149.0 | 131.5 ± 145.1 | 1993.0 ± 2914.1 |
-| Busiest CPU core during trial (%) | 42.3 ± 4.7 | 46.8 ± 15.6 | 41.9 ± 5.3 |
+| x (Mbps) | 24.3 ± 0.3 | 33.3 ± 0.1 | 33.4 ± 0.2 |
+| Link utilisation (%) | 69.5 ± 1.0 | 95.2 ± 0.2 | 95.4 ± 0.5 |
+| Queueing delay (ms) | 0.8 ± 0.1 | 11.1 ± 0.1 | 58.2 ± 0.7 |
+| Predicted peak queueing delay B / C (ms) | 2 | 20 | 80 |
+| RTT (ms) | 20.8 ± 0.1 | 31.1 ± 0.1 | 78.2 ± 0.7 |
+| cwnd (packets) | 44.4 ± 0.6 | 90.1 ± 0.2 | 225.8 ± 2.1 |
+| Retransmits after 5 s | 341.4 ± 62.1 | 96.0 ± 32.4 | 13.4 ± 7.7 |
 
-![E2 queuing delay for each BDP](project-cc/plots/e2_delay.png)
+**CUBIC**
 
-![E2 cwnd over time for each BDP](project-cc/plots/e2_cwnd.png)
+| Metric | B = 0.1 BDP | B = 1 BDP | B = 4 BDP |
+|---|---|---|---|
+| x (Mbps) | 26.5 ± 0.8 | 33.4 ± 0.0 | 33.4 ± 0.0 |
+| Link utilisation (%) | 75.7 ± 2.2 | 95.4 ± 0.0 | 95.3 ± 0.1 |
+| Queueing delay (ms) | 0.8 ± 0.0 | 14.4 ± 0.2 | 66.7 ± 0.4 |
+| Predicted peak queueing delay B / C (ms) | 2 | 20 | 80 |
+| RTT (ms) | 20.8 ± 0.0 | 34.4 ± 0.2 | 86.7 ± 0.4 |
+| cwnd (packets) | 48.6 ± 1.1 | 99.7 ± 0.6 | 250.4 ± 1.1 |
+| Retransmits after 5 s | 318.4 ± 85.4 | 54.8 ± 13.1 | 21.4 ± 4.8 |
+
+**BBR**
+
+| Metric | B = 0.1 BDP | B = 1 BDP | B = 4 BDP |
+|---|---|---|---|
+| x (Mbps) | 32.3 ± 0.0 | 32.7 ± 0.1 | 32.8 ± 0.0 |
+| Link utilisation (%) | 92.2 ± 0.1 | 93.4 ± 0.3 | 93.7 ± 0.0 |
+| Queueing delay (ms) | 1.0 ± 0.0 | 6.8 ± 0.7 | 6.9 ± 0.5 |
+| Predicted peak queueing delay B / C (ms) | 2 | 20 | 80 |
+| RTT (ms) | 21.0 ± 0.0 | 26.8 ± 0.7 | 26.9 ± 0.5 |
+| cwnd (packets) | 116.5 ± 0.3 | 127.9 ± 0.2 | 127.4 ± 0.2 |
+| Retransmits after 5 s | 5974.0 ± 78.7 | 5.0 ± 9.6 | 0.0 ± 0.0 |
+
+![E2 link utilisation and queueing delay for each buffer size, with the predicted peak B / C](project-cc/plots/e2_delay.png)
+
+![E2 cwnd over time for each buffer size](project-cc/plots/e2_cwnd.png)
 
 ### Analysis
 
-All three algorithms have a steady-state throughput near 35 Mbps, indicating nearly
-full usage of the available bandwidth. This is reflected in the 86%+ link
-utilization in all the algorithms. However, the queuing delay demonstrates
-BBR's effectiveness in maintaining a small queue: its delay averages at
-about 4.9 ms, in contrast with Reno's 23.4 ms and CUBIC's 27.3 ms. The
-RTT is similarly much lower in BBR, being only half that of Reno and CUBIC.
-Retransmissions are extraordinarily high in BBR, which is likely a consequence
-of a small buffer size causing constant loss, which BBR does not
-adjust for.
+**The trade-off.** For Reno and CUBIC, a bigger buffer buys utilisation with
+delay. At B = 0.1 BDP they leave the link idle 24–30% of the time (U = 69.5%
+and 75.7%) but add under 1 ms of queueing. At 1 BDP the link is full (95%, the
+payload ceiling) and the queue adds 11–14 ms. At 4 BDP the link is no fuller,
+but the queue adds 58–67 ms: the extra buffer only adds bufferbloat. BBR
+avoids the trade-off. It reaches 92–94% at every buffer size, and its queueing
+delay stays at 7 ms or less even when the buffer could hold 80 ms.
 
-The measured queueing delay matches the models. C = 35 in all runs, since 
-`--bw` was adjusted downward due to CPU overutilization. With BDP = 0.1,
-B / C = 0.003 s, or about 3 ms. With such a low BDP, all three
-algorithms have roughly this queueing delay. However, as the BDP climbs,
-both loss-based algorithms experience an increase in queueing delay. At
-BDP = 1, the delay for both is about 13 ms, closer to the peak B / C =
-0.03 s, or about 30 ms. At BDP = 4, Reno's delay increases to about 60 ms
-and CUBIC's to about 65 ms, about half of the peak B / C = 114 ms, since,
-as expected, the average remains lower than the peak. This reflects the
-fact that the loss-based algorithms aggressively fill their queues, as they increasingly
-grow the cwnd until packets are lost. In contrast, BBR does not adjust for loss,
-which can be seen in its much lower queueing delay: it never grows past 10 ms.
+**Queueing delay vs. B / C.** The loss-based flows stay below the predicted
+peak B / C (2, 20 and 80 ms) at every buffer size, as expected, because B / C
+is the delay of a *full* queue and the sawtooth refills it only at the end of
+each cycle. The sawtooth also predicts the average. A loss happens when
+cwnd = BDP + B, and the queue holds cwnd − BDP:
 
-The link utilization also matches what is expected. At BDP = 0.1, Reno and
-CUBIC idle for 20-30% of the time. In exchange, the queueing delay is low,
-since the queues are not being filled up at such a low BDP. BBR still 
-maintains a high 92% utilization rate. As the BDP rises, link utilization
-rises with it, at the cost of rising queueing delays in Reno and CUBIC.
-Therefore, there is a trade-off between queueing delay and link utilization
-for loss-based algorithms, where more link usage causes queues to fill up.
+- **Reno, 1 BDP:** cwnd falls from 2 BDP to 1 BDP, so the queue ramps
+  linearly from empty to full and averages half of B / C, 10 ms. We measured
+  11.1 ms.
+- **Reno, 4 BDP:** cwnd falls from 5 BDP to 2.5 BDP, so the queue never
+  empties. It ramps from 1.5 to 4 BDP and averages 2.75 BDP, or 55 ms. We
+  measured 58.2 ms.
+- **CUBIC** cuts only to 70% and then spends most of its cycle near W_max (see
+  E1), so its queue stays fuller than Reno's. At 1 BDP the queue swings between
+  0.4 and 1 BDP (14.4 ms measured, vs. 11.1 ms for Reno), and at 4 BDP between
+  2.5 and 4 BDP (66.7 ms vs. 58.2 ms).
+- **0.1 BDP:** the 6-packet queue holds only 2 ms of data and is empty most
+  of the time, so the measured 0.8 ms is small for all three.
 
-The cwnd over time for each BDP reflects further on the controls of each
-algorithm. At BDP = 0.1, the loss-based algorithms constantly experience
-filled up queues and packet loss, forcing their cwnds to low values. BBR
-ignores these losses, at the cost of high retransmission rates, with the
-RTT variations causing cwnd fluctuations over time. At BDP = 1, the gap
-between BBR and the loss-based algorithms narrows, and BBR's cwnd stabilizes,
-as the higher BDP allows Reno and CUBIC to send more packets before the 
-queue fills up. At BDP = 4, Reno and CUBIC are able to set their cwnds much
-higher before they start experiencing loss, resulting in more packets sent
-at the cost of a higher queueing delay. In contrast, BBR keeps its cwnd
-relatively stable regardless of the BDP, at a cwnd of around 125 packets,
-since it does not push its cwnd until loss. This allows it to maintain a low
-queueing delay at high BDP values.
+**Why small buffers waste link for Reno and CUBIC.** With B = 0.1 BDP, a loss
+happens at cwnd ≈ 1.1 BDP. Reno halves to 0.55 BDP and CUBIC cuts to 0.77 BDP,
+both below the BDP, so the link idles until cwnd climbs back past 1 BDP. This is
+the reason the classic rule sizes B = BDP for one Reno flow: then the halved
+window is still 1 BDP and the link never idles. CUBIC idles less than Reno
+because its cut is shallower. Both still do worse than this simple model
+predicts (about 82% and 92% of the payload ceiling for a pure sawtooth): their
+mean cwnd (44 and 49 packets) is below the sawtooth average, because a burst of
+packets overflows a 6-packet queue before cwnd reaches BDP + B, so losses come
+earlier and more often (318–341 retransmits vs. 55–96 at 1 BDP).
+
+**BBR.** BBR's queue does not depend on the buffer size because BBR does
+not fill the buffer: it paces at its BtlBw estimate and aims to keep about
+BtlBw × RTprop = 1 BDP in flight. Its 7 ms (about 20 packets) of queueing at 1
+and 4 BDP is the ProbeBW cycle. Every 8 RTTs BBR paces at 1.25× BtlBw for one
+RTT, which queues 0.25 BDP, and the following 0.75× phase does not fully drain
+it before the cycle repeats. Its cwnd (about 128 packets = 2.2 BDP) is only a
+cap set by `cwnd_gain` = 2. At 0.1 BDP that cap is above BDP + B = 1.1 BDP,
+so the ProbeBW phases overflow the 6-packet queue. Since BBR does not lower
+its rate on loss, it keeps sending and retransmits about 6000 packets per
+trial (vs. 0–5 with larger buffers). It still loses only 1–2% of the link,
+because its pacing keeps the pipe full.
+
+**cwnd over time.** The cwnd plot shows the same story. At 0.1 BDP Reno and
+CUBIC saw back and forth below 1.1 BDP (64 packets). At 1 and 4 BDP their
+sawtooths move up toward BDP + B (117 and 291 packets; the 4 BDP peaks reach
+270–290), with the extra window sitting in the queue. BBR's cwnd stays near 2 × BDP at every buffer size, interrupted only by
+ProbeRTT every 10 s.
 
 ## E3
 
@@ -240,7 +365,7 @@ This runs all 10 trials (Reno and CUBIC, 5 each) and writes the raw data to `pro
 When it finishes, `exit` Mininet and regenerate the table and plots (`project-cc/plots/e3_throughput.png`, `project-cc/plots/e3_jain.png`):
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib numpy
 python3 project-cc/scripts/analyze_e3.py
 ```
 
@@ -386,7 +511,7 @@ Then regenerate the table and plots (`project-cc/plots/e4_share.png`,
 `project-cc/plots/e4_jain.png`):
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib
+python3 -m venv .venv && . .venv/bin/activate && pip install matplotlib numpy
 python3 project-cc/scripts/analyze_e4.py
 ```
 
@@ -610,7 +735,8 @@ nearly constant. At p = 0.02, Reno and CUBIC only reach 4.5 ± 0.2 and
 3.8 ± 0.2 Mbps (under 9% utilization), whereas BBR still reaches
 46.2 ± 0.1 Mbps (92.4%). This is a byproduct of the algorithms' controls:
 Reno and CUBIC cut their cwnd on every loss, since they cannot tell random
-loss apart from congestion, while BBR ignores loss entirely.
+loss apart from congestion, while BBR sets its rate from its bandwidth and RTT
+estimates and does not cut it on loss.
 
 The plot aligns with the Mathis model, especially for Reno. For p ≥ 0.001,
 Reno's throughput is within 4% of the prediction, and each 10× increase in p

@@ -2,6 +2,12 @@
 *.pdf
 */**/__pycache__
 Instructions/
+# cpumon.py CPU logs are small and back the CPU rows in the README tables
 *.csv
-# E6 ss samples are 3.4 GB (100 ms x up to 64 flows)
+!project-cc/data/**/*_cpu.csv
+# E6 ss samples are 3.7 GB raw (100 ms x up to 64 flows); the xz-compressed
+# copies (*_ss.txt.xz, ~180 MB) are committed instead and read by ccdata.load_ss
 project-cc/data/e6/*_ss.txt
+.DS_Store
+# local CPU probe used while sizing E6
+project-cc/scripts/.cpu_probe.sh
