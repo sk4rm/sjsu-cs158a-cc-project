@@ -22,9 +22,9 @@ below come from the `system_info` field that iperf3 writes into every JSON log.
 
 | Experiments | Platform | Kernel | Arch | CPU cores |
 |---|---|---|---|---|
-| E1, E2 | WSL2 on a Windows PC | 6.18.33.2-microsoft-standard-WSL2 | x86_64 | TODO |
+| E1, E2 | WSL2 on a Windows PC | 6.18.33.2-microsoft-standard-WSL2 | x86_64 | 8 |
 | E3, E4 | WSL2 on a second Windows PC | 6.18.33.2-microsoft-standard-WSL2 | x86_64 | 12 |
-| E5 | Ubuntu VM (TODO: hypervisor) | 7.0.0-43-generic | x86_64 | TODO |
+| E5 | Ubuntu VM (VirtualBox) | 7.0.0-43-generic | x86_64 | 8 |
 | E6 | Ubuntu 26.04 VM in UTM on a MacBook, 3 GB RAM | 7.0.0-44-generic | arm64 | 4 vCPUs |
 
 Notes:
@@ -68,11 +68,11 @@ mininet> snd0 iperf3 -c 10.0.0.101 -C cubic -t 30
 - **Buffer.** `dumbbell.py` converts `--buf` to packets
   (`round(buf × BDP)`), prints `B = 1 x BDP = 83 pkts` at startup, and passes it
   as `max_queue_size`, so `tc` shows an `htb` rate limiter with a
-  `netem limit 83` queue under it. TODO: paste the `tc` output here.
+  `netem limit 83` queue under it.
 - **RTT_min.** `ping` gave 20.2 ms (see E3), the configured 2 × 10 ms plus
   about 0.2 ms of switching and ICMP processing. The `ss` samples agree: the
   lowest `minrtt` in every E1 trial is 20.0–20.1 ms, so the netem delay
-  timers fired on time. TODO: paste the `ping` output here.
+  timers fired on time.
 - **Throughput.** The five 60 s CUBIC runs of E1 use this exact configuration.
   Their iperf3 `receiver` line averaged 47.62 ± 0.03 Mbps, inside the
   handout's expected 47–48 Mbps. The gap to C = 50 Mbps is header overhead: each
